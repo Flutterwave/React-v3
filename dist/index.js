@@ -130,6 +130,7 @@ function useFWScript(_a) {
                     var onScriptLoad = function () {
                         script.removeEventListener('load', onScriptLoad);
                         script.removeEventListener('error', onScriptError);
+                        attempt = 1;
                         resolve();
                     };
                     var onScriptError = function () {
@@ -141,6 +142,8 @@ function useFWScript(_a) {
                             setTimeout(function () { return useFWScript({ maxAttempt: maxAttempt, interval: interval }).then(resolve).catch(reject); }, (interval * 1000));
                         }
                         else {
+                            // Allow the next checkout to start a fresh set of download attempts.
+                            attempt = 1;
                             reject(new Error('Failed to load payment modal. Check your internet connection and retry later.'));
                         }
                     };
@@ -175,14 +178,19 @@ function useFlutterwave(flutterWaveConfig) {
                         if (isFWScriptLoading) {
                             return [2 /*return*/];
                         }
-                        if (!!window.FlutterwaveCheckout) return [3 /*break*/, 2];
+                        if (!!window.FlutterwaveCheckout) return [3 /*break*/, 4];
                         isFWScriptLoading = true;
-                        return [4 /*yield*/, useFWScript(__assign({}, flutterWaveConfig.retry))];
+                        _d.label = 1;
                     case 1:
-                        _d.sent();
-                        isFWScriptLoading = false;
-                        _d.label = 2;
+                        _d.trys.push([1, , 3, 4]);
+                        return [4 /*yield*/, useFWScript(__assign({}, flutterWaveConfig.retry))];
                     case 2:
+                        _d.sent();
+                        return [3 /*break*/, 4];
+                    case 3:
+                        isFWScriptLoading = false;
+                        return [7 /*endfinally*/];
+                    case 4:
                         flutterwaveArgs = __assign(__assign({}, flutterWaveConfig), { amount: (_b = flutterWaveConfig.amount) !== null && _b !== void 0 ? _b : 0, callback: function (response) { return __awaiter(_this, void 0, void 0, function () {
                                 var _a;
                                 return __generator(this, function (_b) {
