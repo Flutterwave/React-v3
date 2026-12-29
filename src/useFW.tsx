@@ -32,9 +32,11 @@ export default function useFlutterwave(
     if (!window.FlutterwaveCheckout) {
       isFWScriptLoading = true;
 
-      await useFWScript({ ...flutterWaveConfig.retry });
-
-      isFWScriptLoading = false;
+      try {
+        await useFWScript({ ...flutterWaveConfig.retry });
+      } finally {
+        isFWScriptLoading = false;
+      }
     }
 
     const flutterwaveArgs: FlutterWaveProps = {

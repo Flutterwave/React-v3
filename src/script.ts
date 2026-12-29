@@ -23,6 +23,7 @@ export default async function useFWScript({ maxAttempt = MAX_ATTEMPT_DEFAULT_VAL
     const onScriptLoad = (): void => {
       script.removeEventListener('load', onScriptLoad);
       script.removeEventListener('error', onScriptError);
+      attempt = 1;
       resolve();
     };
 
@@ -36,6 +37,8 @@ export default async function useFWScript({ maxAttempt = MAX_ATTEMPT_DEFAULT_VAL
         ++attempt;
         setTimeout(() => useFWScript({ maxAttempt, interval }).then(resolve).catch(reject), (interval * 1000));
       } else {
+        // Allow the next checkout to start a fresh set of download attempts.
+        attempt = 1;
         reject(new Error('Failed to load payment modal. Check your internet connection and retry later.'));
       }
     };
